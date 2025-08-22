@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置成功 - XiaoZhi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .message {
+            color: #666;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .info-value {
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .countdown {
+            background: #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .countdown-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .success-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="success-icon">✓</div>
+        
+        <h1>配置成功！</h1>
+        
+        <p class="message">
+            您的XiaoZhi设备已成功连接到WiFi网络。<br>
+            设备将在几秒钟后重启并连接到您的网络。
+        </p>
+        
+        <div class="info-box">
+            <div class="info-item">
+                <span class="info-label">网络名称:</span>
+                <span class="info-value" id="connectedSSID">--</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">设备名称:</span>
+                <span class="info-value" id="deviceName">XiaoZhi-XXXX</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">配置时间:</span>
+                <span class="info-value" id="configTime">--</span>
+            </div>
+        </div>
+        
+        <div class="countdown">
+            设备将在 <span class="countdown-number" id="countdown">10</span> 秒后自动重启
+        </div>
+        
+        <button class="btn btn-primary" onclick="closeWindow()">
+            完成配置
+        </button>
+        
+        <button class="btn btn-secondary" onclick="goBack()">
+            返回配置页面
+        </button>
+    </div>
+
+    <script>
+        let countdownValue = 10;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSuccessInfo();
+            startCountdown();
+        });
+        
+        function loadSuccessInfo() {
+            // 从URL参数或localStorage获取连接的SSID
+            const urlParams = new URLSearchParams(window.location.search);
+            const ssid = urlParams.get('ssid') || localStorage.getItem('connectedSSID') || '未知网络';
+            
+            document.getElementById('connectedSSID').textContent = ssid;
+            
+            // 设置配置时间
+            const now = new Date();
+            document.getElementById('configTime').textContent = now.toLocaleString('zh-CN');
+            
+            // 获取设备信息
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.mac) {
+                        const macSuffix = data.mac.split(':').slice(-2).join('');
+                        document.getElementById('deviceName').textContent = `XiaoZhi-${macSuffix}`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load device info:', error);
+                });
+        }
+        
+        function startCountdown() {
+            const countdownElement = document.getElementById('countdown');
+            
+            const timer = setInterval(() => {
+                countdownValue--;
+                countdownElement.textContent = countdownValue;
+                
+                if (countdownValue <= 0) {
+                    clearInterval(timer);
+                    // 发送重启命令
+                    fetch('/api/restart', { method: 'POST' })
+                        .then(() => {
+                            window.close();
+                        })
+                        .catch(() => {
+                            window.close();
+                        });
+                }
+            }, 1000);
+        }
+        
+        function closeWindow() {
+            // 发送重启命令
+            fetch('/api/restart', { method: 'POST' })
+                .then(() => {
+                    window.close();
+                })
+                .catch(() => {
+                    window.close();
+                });
+        }
+        
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+</body>
+</html>

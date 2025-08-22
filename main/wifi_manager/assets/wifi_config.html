@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi配置 - XiaoZhi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            color: #333;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 2px;
+            margin-right: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            color: #555;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+        
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        input[type="text"]:focus, input[type="password"]:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .network-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            background: #f8f9fa;
+        }
+        
+        .network-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e1e5e9;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .network-item:last-child {
+            border-bottom: none;
+        }
+        
+        .network-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .network-item.selected {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        .network-info {
+            flex: 1;
+        }
+        
+        .network-name {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .network-details {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        
+        .signal-strength {
+            display: flex;
+            align-items: center;
+        }
+        
+        .signal-bars {
+            display: flex;
+            gap: 2px;
+            margin-right: 8px;
+        }
+        
+        .signal-bar {
+            width: 3px;
+            height: 12px;
+            background: #ddd;
+            border-radius: 1px;
+        }
+        
+        .signal-bar.active {
+            background: #28a745;
+        }
+        
+        .network-item.selected .signal-bar.active {
+            background: white;
+        }
+        
+        .security-icon {
+            margin-left: 8px;
+            font-size: 14px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .device-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .device-info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .device-info-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .logo {
+                width: 60px;
+                height: 60px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">小智</div>
+            <h1>WiFi配置</h1>
+            <p class="subtitle">请选择WiFi网络并输入密码</p>
+        </div>
+        
+        <div id="status" class="status hidden"></div>
+        
+        <div class="device-info">
+            <div class="device-info-item">
+                <span>设备名称:</span>
+                <span id="deviceName">XiaoZhi-XXXX</span>
+            </div>
+            <div class="device-info-item">
+                <span>MAC地址:</span>
+                <span id="macAddress">--:--:--:--:--:--</span>
+            </div>
+            <div class="device-info-item">
+                <span>IP地址:</span>
+                <span>192.168.4.1</span>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">可用网络</div>
+            <div id="networkList" class="network-list">
+                <div class="network-item">
+                    <div class="network-info">
+                        <div class="network-name">正在扫描...</div>
+                        <div class="network-details">请稍候</div>
+                    </div>
+                    <div class="signal-strength">
+                        <div class="loading"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">连接设置</div>
+            <form id="wifiForm">
+                <div class="form-group">
+                    <label for="ssid">网络名称 (SSID)</label>
+                    <input type="text" id="ssid" name="ssid" placeholder="选择网络或手动输入" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">密码</label>
+                    <input type="password" id="password" name="password" placeholder="输入WiFi密码" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary" id="connectBtn">
+                    连接网络
+                </button>
+                
+                <button type="button" class="btn btn-secondary" id="refreshBtn">
+                    刷新网络列表
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let selectedNetwork = null;
+        let isConnecting = false;
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDeviceInfo();
+            loadNetworks();
+            setupEventListeners();
+            
+            // 定期刷新网络列表
+            setInterval(loadNetworks, 10000);
+        });
+        
+        function setupEventListeners() {
+            // 表单提交
+            document.getElementById('wifiForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                connectToWifi();
+            });
+            
+            // 刷新按钮
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                loadNetworks();
+            });
+        }
+        
+        function loadDeviceInfo() {
+            fetch('/api/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.mac) {
+                        document.getElementById('macAddress').textContent = data.mac;
+                    }
+                    // 从MAC地址生成设备名称
+                    if (data.mac) {
+                        const macSuffix = data.mac.split(':').slice(-2).join('');
+                        document.getElementById('deviceName').textContent = `XiaoZhi-${macSuffix}`;
+                    }
+                })
+                .catch(error => {
+                    console.error('Failed to load device info:', error);
+                });
+        }
+        
+        function loadNetworks() {
+            if (isConnecting) return;
+            
+            fetch('/api/scan')
+                .then(response => response.json())
+                .then(data => {
+                    displayNetworks(data.networks || []);
+                })
+                .catch(error => {
+                    console.error('Failed to load networks:', error);
+                    showStatus('网络扫描失败，请检查设备连接', 'error');
+                });
+        }
+        
+        function displayNetworks(networks) {
+            const networkList = document.getElementById('networkList');
+            
+            if (networks.length === 0) {
+                networkList.innerHTML = `
+                    <div class="network-item">
+                        <div class="network-info">
+                            <div class="network-name">未发现网络</div>
+                            <div class="network-details">请检查WiFi是否开启</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            networkList.innerHTML = '';
+            
+            networks.forEach(network => {
+                const networkItem = document.createElement('div');
+                networkItem.className = 'network-item';
+                networkItem.onclick = () => selectNetwork(network, networkItem);
+                
+                const signalBars = getSignalBars(network.rssi);
+                const securityIcon = getSecurityIcon(network.auth_mode);
+                
+                networkItem.innerHTML = `
+                    <div class="network-info">
+                        <div class="network-name">${escapeHtml(network.ssid)}</div>
+                        <div class="network-details">
+                            信道 ${network.channel} • ${getAuthModeText(network.auth_mode)}
+                            ${network.is_saved ? ' • 已保存' : ''}
+                        </div>
+                    </div>
+                    <div class="signal-strength">
+                        <div class="signal-bars">${signalBars}</div>
+                        <span class="security-icon">${securityIcon}</span>
+                    </div>
+                `;
+                
+                networkList.appendChild(networkItem);
+            });
+        }
+        
+        function selectNetwork(network, element) {
+            // 清除之前的选择
+            document.querySelectorAll('.network-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            // 选择当前网络
+            element.classList.add('selected');
+            selectedNetwork = network;
+            
+            // 填充SSID
+            document.getElementById('ssid').value = network.ssid;
+            
+            // 如果是开放网络，清空密码字段
+            if (network.auth_mode === 0) {
+                document.getElementById('password').value = '';
+                document.getElementById('password').disabled = true;
+            } else {
+                document.getElementById('password').disabled = false;
+                document.getElementById('password').focus();
+            }
+        }
+        
+        function connectToWifi() {
+            if (isConnecting) return;
+            
+            const ssid = document.getElementById('ssid').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!ssid) {
+                showStatus('请选择或输入网络名称', 'error');
+                return;
+            }
+            
+            if (selectedNetwork && selectedNetwork.auth_mode !== 0 && !password) {
+                showStatus('请输入WiFi密码', 'error');
+                return;
+            }
+            
+            isConnecting = true;
+            updateConnectButton(true);
+            showStatus('正在连接到网络...', 'info');
+            
+            fetch('/api/connect', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ssid: ssid,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showStatus('连接成功！设备将重启并连接到网络', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/success';
+                    }, 3000);
+                } else {
+                    showStatus(data.message || '连接失败，请检查密码是否正确', 'error');
+                    isConnecting = false;
+                    updateConnectButton(false);
+                }
+            })
+            .catch(error => {
+                console.error('Connection failed:', error);
+                showStatus('连接失败，请重试', 'error');
+                isConnecting = false;
+                updateConnectButton(false);
+            });
+        }
+        
+        function updateConnectButton(connecting) {
+            const btn = document.getElementById('connectBtn');
+            if (connecting) {
+                btn.innerHTML = '<div class="loading"></div>正在连接...';
+                btn.disabled = true;
+            } else {
+                btn.innerHTML = '连接网络';
+                btn.disabled = false;
+            }
+        }
+        
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.classList.remove('hidden');
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    status.classList.add('hidden');
+                }, 5000);
+            }
+        }
+        
+        function getSignalBars(rssi) {
+            const strength = Math.min(Math.max(2 * (rssi + 100), 0), 100);
+            const bars = Math.ceil(strength / 25);
+            
+            let html = '';
+            for (let i = 1; i <= 4; i++) {
+                const active = i <= bars ? 'active' : '';
+                const height = 3 + (i * 3);
+                html += `<div class="signal-bar ${active}" style="height: ${height}px;"></div>`;
+            }
+            return html;
+        }
+        
+        function getSecurityIcon(authMode) {
+            return authMode === 0 ? '🔓' : '🔒';
+        }
+        
+        function getAuthModeText(authMode) {
+            const modes = {
+                0: '开放',
+                1: 'WEP',
+                2: 'WPA PSK',
+                3: 'WPA2 PSK',
+                4: 'WPA WPA2 PSK',
+                5: 'WPA2 Enterprise',
+                6: 'WPA3 PSK',
+                7: 'WPA2 WPA3 PSK'
+            };
+            return modes[authMode] || '未知';
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html> <!-- 声明HTML5文档类型 -->
+<html> <!-- HTML文档根元素 -->
+<head> <!-- 文档头部开始 -->
+    <title>WiFi配网</title> <!-- 页面标题 -->
+    <meta charset="utf-8"> <!-- 设置字符编码为UTF-8 -->
+    <meta http-equiv="Content-Security-Policy" content="referrer no-referrer"> <!-- 设置内容安全策略，禁用referrer -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0, minimum-scale=0.5, user-scalable=yes"> <!-- 设置视口，适配移动设备，允许用户缩放 -->
+    <style type="text/css"> <!-- CSS样式开始 -->
+        body { /* 页面主体样式 */
+            font-family: Arial, sans-serif; /* 设置字体为Arial，备用无衬线字体 */
+            margin: 0; /* 清除默认外边距 */
+            padding: 10px; /* 设置内边距10px，为移动端留出空间 */
+            background-color: #f0f0f0; /* 设置背景色为浅灰色 */
+            display: flex; /* 使用弹性布局 */
+            justify-content: center; /* 水平居中 */
+            align-items: flex-start; /* 垂直顶部对齐 */
+            min-height: 100vh; /* 最小高度为视口高度 */
+        } /* body样式结束 */
+        .container { /* 容器样式（已注释） */
+            background-color: white; /* 背景色为白色 */
+            padding: 30px; /* 内边距30px */
+            border-radius: 10px; /* 圆角10px */
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); /* 阴影效果 */
+            width: 100%; /* 宽度100% */
+            max-width: 500px; /* 最大宽度500px，增加显示空间 */
+            position: relative; /* 相对定位，为语言切换器提供定位基准 */
+        } /* 容器样式结束 */
+        h1 { /* 标题样式（已注释） */
+            text-align: center; /* 文本居中 */
+            color: #333; /* 文字颜色深灰色 */
+            margin-bottom: 30px; /* 下边距30px */
+        } /* 标题样式结束 */
+        label { /* 标签样式 */
+            display: block; /* 块级显示 */
+            margin-bottom: 8px; /* 下边距8px */
+            color: #555; /* 文字颜色中灰色 */
+            font-weight: bold; /* 字体加粗 */
+        } /* label样式结束 */
+        input[type="text"], input[type="password"] { /* 文本和密码输入框样式 */
+            width: 100%; /* 宽度100% */
+            padding: 12px; /* 内边距12px */
+            box-sizing: border-box; /* 盒模型包含边框和内边距 */
+            border: 2px solid #ddd; /* 2px浅灰色边框 */
+            border-radius: 6px; /* 圆角6px */
+            font-size: 16px; /* 字体大小16px */
+            margin-bottom: 20px; /* 下边距20px */
+        } /* 输入框样式结束 */
+        input[type="text"]:focus, input[type="password"]:focus { /* 输入框获得焦点时的样式 */
+            border-color: #007bff; /* 边框颜色变为蓝色 */
+            outline: none; /* 移除默认轮廓线 */
+        } /* 输入框焦点样式结束 */
+        .btn { /* 按钮样式 */
+            width: 100%; /* 宽度100% */
+            padding: 12px; /* 内边距12px */
+            background-color: #007bff; /* 背景色蓝色 */
+            color: white; /* 文字颜色白色 */
+            border: none; /* 无边框 */
+            border-radius: 6px; /* 圆角6px */
+            font-size: 16px; /* 字体大小16px */
+            cursor: pointer; /* 鼠标指针为手型 */
+            margin-bottom: 15px; /* 下边距15px */
+        } /* 按钮样式结束 */
+        .btn:hover { /* 按钮悬停样式 */
+            background-color: #0056b3; /* 背景色变为深蓝色 */
+        } /* 按钮悬停样式结束 */
+        .btn:disabled { /* 按钮禁用样式 */
+            background-color: #ccc; /* 背景色变为灰色 */
+            cursor: not-allowed; /* 鼠标指针为禁止符号 */
+        } /* 按钮禁用样式结束 */
+        .error { /* 错误信息样式 */
+            color: #dc3545; /* 文字颜色红色 */
+            text-align: center; /* 文本居中 */
+            margin-bottom: 15px; /* 下边距15px */
+            padding: 10px; /* 内边距10px */
+            background-color: #f8d7da; /* 背景色浅红色 */
+            border-radius: 4px; /* 圆角4px */
+            display: none; /* 默认隐藏 */
+        } /* 错误信息样式结束 */
+        .success { /* 成功信息样式 */
+            color: #155724; /* 文字颜色绿色 */
+            text-align: center; /* 文本居中 */
+            margin-bottom: 15px; /* 下边距15px */
+            padding: 10px; /* 内边距10px */
+            background-color: #d4edda; /* 背景色浅绿色 */
+            border-radius: 4px; /* 圆角4px */
+            display: none; /* 默认隐藏 */
+        } /* 成功信息样式结束 */
+        .wifi-list { /* WiFi列表容器样式 */
+            margin-top: 20px; /* 上边距20px */
+            border-top: 1px solid #eee; /* 顶部1px浅灰色边框 */
+            padding-top: 20px; /* 顶部内边距20px */
+        } /* WiFi列表容器样式结束 */
+        .wifi-item { /* WiFi项目样式 */
+            display: block; /* 块级显示 */
+            padding: 10px; /* 内边距10px */
+            margin-bottom: 8px; /* 下边距8px */
+            background-color: #f8f9fa; /* 背景色浅灰色 */
+            border: 1px solid #dee2e6; /* 1px灰色边框 */
+            border-radius: 4px; /* 圆角4px */
+            text-decoration: none; /* 无文本装饰 */
+            color: #333; /* 文字颜色深灰色 */
+            cursor: pointer; /* 鼠标指针为手型 */
+        } /* WiFi项目样式结束 */
+        .wifi-item:hover { /* WiFi项目悬停样式 */
+            background-color: #e9ecef; /* 背景色变为更深的灰色 */
+        } /* WiFi项目悬停样式结束 */
+        .wifi-name { /* WiFi名称样式 */
+            font-weight: bold; /* 字体加粗 */
+        } /* WiFi名称样式结束 */
+        .wifi-signal { /* WiFi信号强度样式 */
+            color: #666; /* 文字颜色中灰色 */
+            font-size: 14px; /* 字体大小14px */
+        } /* WiFi信号强度样式结束 */
+        .wifi-security { /* WiFi安全性图标样式 */
+            float: right; /* 右浮动 */
+            font-size: 18px; /* 字体大小18px */
+        } /* WiFi安全性图标样式结束 */
+        .loading { /* 加载提示样式 */
+            text-align: center; /* 文本居中 */
+            color: #666; /* 文字颜色中灰色 */
+            padding: 20px; /* 内边距20px */
+        } /* 加载提示样式结束 */
+        
+        /* 响应式设计 - 确保手机端与PC端显示一致 */
+        @media screen and (max-width: 768px) { /* 移动设备媒体查询 */
+            body { /* 移动端body样式 */
+                padding: 10px; /* 设置合适的内边距 */
+                font-size: 16px; /* 设置基础字体大小 */
+            } /* 移动端body样式结束 */
+            
+            .container { /* 移动端容器样式 */
+                padding: 20px; /* 设置内边距 */
+                max-width: 100%; /* 最大宽度100% */
+                width: 100%; /* 宽度100% */
+                margin: 0; /* 清除外边距 */
+                border-radius: 0; /* 移除圆角，充分利用屏幕空间 */
+                box-shadow: none; /* 移除阴影 */
+            } /* 移动端容器样式结束 */
+            
+            h1 { /* 移动端标题样式 */
+                font-size: 24px; /* 设置标题字体大小 */
+                margin-bottom: 25px; /* 设置下边距 */
+            } /* 移动端标题样式结束 */
+            
+            input[type="text"], input[type="password"] { /* 移动端输入框样式 */
+                font-size: 16px; /* 保持16px字体大小，防止iOS缩放 */
+                padding: 15px; /* 增加内边距，便于触摸操作 */
+                margin-bottom: 15px; /* 设置下边距 */
+                border-radius: 8px; /* 设置圆角 */
+            } /* 移动端输入框样式结束 */
+            
+            .btn { /* 移动端按钮样式 */
+                padding: 15px 20px; /* 设置内边距 */
+                font-size: 16px; /* 保持字体大小 */
+                margin-bottom: 15px; /* 设置下边距 */
+                border-radius: 8px; /* 设置圆角 */
+                min-height: 48px; /* 设置最小高度，符合触摸标准 */
+            } /* 移动端按钮样式结束 */
+            
+            .wifi-item { /* 移动端WiFi项目样式 */
+                padding: 15px; /* 增加内边距，便于触摸操作 */
+                margin-bottom: 8px; /* 设置下边距 */
+                border-radius: 8px; /* 设置圆角 */
+                min-height: 48px; /* 设置最小高度，符合触摸标准 */
+                display: flex; /* 使用弹性布局 */
+                align-items: center; /* 垂直居中对齐 */
+            } /* 移动端WiFi项目样式结束 */
+            
+            .language-switch { /* 移动端语言切换器样式 */
+                position: static !important; /* 改为静态定位 */
+                text-align: center; /* 居中对齐 */
+                margin-bottom: 20px; /* 设置下边距 */
+            } /* 移动端语言切换器样式结束 */
+        } /* 移动设备媒体查询结束 */
+        
+        /* 小屏幕设备优化 */
+        @media screen and (max-width: 480px) { /* 小屏幕设备媒体查询 */
+            body { /* 小屏幕body样式 */
+                padding: 5px; /* 减少内边距 */
+            } /* 小屏幕body样式结束 */
+            
+            .container { /* 小屏幕容器样式 */
+                padding: 15px; /* 减少内边距 */
+            } /* 小屏幕容器样式结束 */
+        } /* 小屏幕设备媒体查询结束 */
+        
+        /* 确保在所有设备上字体大小一致 */
+        * { /* 通用样式 */
+            -webkit-text-size-adjust: 100%; /* 防止iOS Safari自动调整字体大小 */
+            -ms-text-size-adjust: 100%; /* 防止IE自动调整字体大小 */
+        } /* 通用样式结束 */
+    </style> <!-- CSS样式结束 -->
+</head> <!-- 文档头部结束 -->
+<body> <!-- 页面主体开始 -->
+    <div class="container"> <!-- 主容器开始 -->
+        <div class="language-switch"> <!-- 语言切换器容器 -->
+            <select id="language" onchange="changeLanguage()"> <!-- 语言选择下拉框 -->
+                <option value="zh-CN">简体中文</option> <!-- 简体中文选项 -->
+                <option value="en-US">English</option> <!-- 英文选项 -->
+                <option value="zh-TW">繁體中文</option> <!-- 繁体中文选项 -->
+                <option value="ja-JP">日本語</option> <!-- 日文选项 -->
+            </select> <!-- 语言选择下拉框结束 -->
+        </div> <!-- 语言切换器容器结束 -->
+        
+        <h1 data-lang="title">WiFi配网</h1> <!-- 页面标题 -->
+        
+        <div class="error" id="error"></div> <!-- 错误信息显示区域 -->
+        <div class="success" id="success"></div> <!-- 成功信息显示区域 -->
+        
+        <form id="wifiForm"> <!-- WiFi连接表单开始 -->
+            <label for="ssid" data-lang="ssid_label">WiFi名称 (SSID):</label> <!-- SSID标签 -->
+            <input type="text" id="ssid" name="ssid" required> <!-- SSID输入框 -->
+            
+            <label for="password" data-lang="password_label">密码:</label> <!-- 密码标签 -->
+            <input type="password" id="password" name="password"> <!-- 密码输入框 -->
+            
+            <button type="submit" class="btn" id="connectBtn" data-lang="connect_btn">连接WiFi</button> <!-- 连接按钮 -->
+        </form> <!-- WiFi连接表单结束 -->
+        
+        <button type="button" class="btn" id="scanBtn" onclick="scanWifi()" data-lang="scan_btn">扫描WiFi</button> <!-- 扫描WiFi按钮 -->
+        
+        <div class="wifi-list" id="wifiList" style="display: none;"> <!-- WiFi列表容器（默认隐藏） -->
+            <h3 data-lang="available_wifi">可用WiFi网络:</h3> <!-- WiFi列表标题 -->
+            <div id="wifiItems"></div> <!-- WiFi项目容器 -->
+        </div> <!-- WiFi列表容器结束 -->
+    </div> <!-- 主容器结束 -->
+
+    <script> <!-- JavaScript代码开始 -->
+        // 多语言翻译
+        const translations = { <!-- 多语言翻译对象 -->
+            'zh-CN': { <!-- 简体中文翻译 -->
+                title: 'WiFi配网', <!-- 页面标题 -->
+                ssid_label: 'WiFi名称 (SSID):', <!-- SSID标签文本 -->
+                password_label: '密码:', <!-- 密码标签文本 -->
+                connect_btn: '连接WiFi', <!-- 连接按钮文本 -->
+                scan_btn: '扫描WiFi', <!-- 扫描按钮文本 -->
+                available_wifi: '可用WiFi网络:', <!-- 可用WiFi标题文本 -->
+                scanning: '扫描中...', <!-- 扫描中提示文本 -->
+                connecting: '连接中...', <!-- 连接中提示文本 -->
+                scan_failed: '扫描WiFi失败', <!-- 扫描失败提示文本 -->
+                no_wifi_found: '未发现WiFi网络', <!-- 未发现WiFi提示文本 -->
+                enter_ssid: '请输入WiFi名称', <!-- 请输入SSID提示文本 -->
+                connect_success: 'WiFi连接成功!', <!-- 连接成功提示文本 -->
+                connect_failed: 'WiFi连接失败', <!-- 连接失败提示文本 -->
+                connection_error: '连接失败' <!-- 连接错误提示文本 -->
+            }, <!-- 简体中文翻译结束 -->
+            'en-US': { <!-- 英文翻译 -->
+                title: 'WiFi Setup', <!-- 页面标题 -->
+                ssid_label: 'WiFi Name (SSID):', <!-- SSID标签文本 -->
+                password_label: 'Password:', <!-- 密码标签文本 -->
+                connect_btn: 'Connect WiFi', <!-- 连接按钮文本 -->
+                scan_btn: 'Scan WiFi', <!-- 扫描按钮文本 -->
+                available_wifi: 'Available WiFi Networks:', <!-- 可用WiFi标题文本 -->
+                scanning: 'Scanning...', <!-- 扫描中提示文本 -->
+                connecting: 'Connecting...', <!-- 连接中提示文本 -->
+                scan_failed: 'WiFi scan failed', <!-- 扫描失败提示文本 -->
+                no_wifi_found: 'No WiFi networks found', <!-- 未发现WiFi提示文本 -->
+                enter_ssid: 'Please enter WiFi name', <!-- 请输入SSID提示文本 -->
+                connect_success: 'WiFi connected successfully!', <!-- 连接成功提示文本 -->
+                connect_failed: 'WiFi connection failed', <!-- 连接失败提示文本 -->
+                connection_error: 'Connection failed' <!-- 连接错误提示文本 -->
+            }, <!-- 英文翻译结束 -->
+            'zh-TW': { <!-- 繁体中文翻译 -->
+                title: 'WiFi設定', <!-- 页面标题 -->
+                ssid_label: 'WiFi名稱 (SSID):', <!-- SSID标签文本 -->
+                password_label: '密碼:', <!-- 密码标签文本 -->
+                connect_btn: '連接WiFi', <!-- 连接按钮文本 -->
+                scan_btn: '掃描WiFi', <!-- 扫描按钮文本 -->
+                available_wifi: '可用WiFi網路:', <!-- 可用WiFi标题文本 -->
+                scanning: '掃描中...', <!-- 扫描中提示文本 -->
+                connecting: '連接中...', <!-- 连接中提示文本 -->
+                scan_failed: '掃描WiFi失敗', <!-- 扫描失败提示文本 -->
+                no_wifi_found: '未發現WiFi網路', <!-- 未发现WiFi提示文本 -->
+                enter_ssid: '請輸入WiFi名稱', <!-- 请输入SSID提示文本 -->
+                connect_success: 'WiFi連接成功!', <!-- 连接成功提示文本 -->
+                connect_failed: 'WiFi連接失敗', <!-- 连接失败提示文本 -->
+                connection_error: '連接失敗' <!-- 连接错误提示文本 -->
+            }, <!-- 繁体中文翻译结束 -->
+            'ja-JP': { <!-- 日文翻译 -->
+                title: 'WiFi設定', <!-- 页面标题 -->
+                ssid_label: 'WiFi名 (SSID):', <!-- SSID标签文本 -->
+                password_label: 'パスワード:', <!-- 密码标签文本 -->
+                connect_btn: 'WiFi接続', <!-- 连接按钮文本 -->
+                scan_btn: 'WiFiスキャン', <!-- 扫描按钮文本 -->
+                available_wifi: '利用可能なWiFiネットワーク:', <!-- 可用WiFi标题文本 -->
+                scanning: 'スキャン中...', <!-- 扫描中提示文本 -->
+                connecting: '接続中...', <!-- 连接中提示文本 -->
+                scan_failed: 'WiFiスキャンに失敗しました', <!-- 扫描失败提示文本 -->
+                no_wifi_found: 'WiFiネットワークが見つかりません', <!-- 未发现WiFi提示文本 -->
+                enter_ssid: 'WiFi名を入力してください', <!-- 请输入SSID提示文本 -->
+                connect_success: 'WiFi接続に成功しました!', <!-- 连接成功提示文本 -->
+                connect_failed: 'WiFi接続に失敗しました', <!-- 连接失败提示文本 -->
+                connection_error: '接続に失敗しました' <!-- 连接错误提示文本 -->
+            } <!-- 日文翻译结束 -->
+        }; <!-- 多语言翻译对象结束 -->
+
+        const form = document.getElementById('wifiForm'); <!-- 获取WiFi表单元素 -->
+        const ssidInput = document.getElementById('ssid'); <!-- 获取SSID输入框元素 -->
+        const passwordInput = document.getElementById('password'); <!-- 获取密码输入框元素 -->
+        const connectBtn = document.getElementById('connectBtn'); <!-- 获取连接按钮元素 -->
+        const scanBtn = document.getElementById('scanBtn'); <!-- 获取扫描按钮元素 -->
+        const errorDiv = document.getElementById('error'); <!-- 获取错误信息显示区域元素 -->
+        const successDiv = document.getElementById('success'); <!-- 获取成功信息显示区域元素 -->
+        const wifiList = document.getElementById('wifiList'); <!-- 获取WiFi列表容器元素 -->
+        const wifiItems = document.getElementById('wifiItems'); <!-- 获取WiFi项目容器元素 -->
+
+        // 获取当前语言的翻译文本
+        function getText(key) { <!-- 获取翻译文本函数 -->
+            const lang = document.getElementById('language').value; <!-- 获取当前选择的语言 -->
+            return translations[lang][key] || translations['zh-CN'][key]; <!-- 返回对应语言的翻译文本，如果不存在则返回中文 -->
+        } <!-- 获取翻译文本函数结束 -->
+
+        // 切换语言
+        function changeLanguage() { <!-- 语言切换函数 -->
+            const lang = document.getElementById('language').value; <!-- 获取选择的语言值 -->
+            document.title = translations[lang].title; <!-- 更新页面标题 -->
+            
+            // 更新所有带有 data-lang 属性的元素
+            document.querySelectorAll('[data-lang]').forEach(element => { <!-- 遍历所有带有data-lang属性的元素 -->
+                const key = element.getAttribute('data-lang'); <!-- 获取元素的翻译键值 -->
+                if (translations[lang][key]) { <!-- 如果存在对应的翻译文本 -->
+                    if (element.tagName === 'INPUT' && element.type === 'submit') { <!-- 如果是提交按钮 -->
+                        element.value = translations[lang][key]; <!-- 设置按钮的value属性 -->
+                    } else { <!-- 如果是其他元素 -->
+                        element.textContent = translations[lang][key]; <!-- 设置元素的文本内容 -->
+                    } <!-- 元素类型判断结束 -->
+                } <!-- 翻译文本存在判断结束 -->
+            }); <!-- 元素遍历结束 -->
+            
+            // 保存语言偏好
+            localStorage.setItem('preferred_language', lang); <!-- 将语言偏好保存到本地存储 -->
+        } <!-- 语言切换函数结束 -->
+
+        // 显示错误信息
+        function showError(message) { <!-- 显示错误信息函数 -->
+            errorDiv.textContent = message; <!-- 设置错误信息文本 -->
+            errorDiv.style.display = 'block'; <!-- 显示错误信息区域 -->
+            successDiv.style.display = 'none'; <!-- 隐藏成功信息区域 -->
+        } <!-- 显示错误信息函数结束 -->
+
+        // 显示成功信息
+        function showSuccess(message) { <!-- 显示成功信息函数 -->
+            successDiv.textContent = message; <!-- 设置成功信息文本 -->
+            successDiv.style.display = 'block'; <!-- 显示成功信息区域 -->
+            errorDiv.style.display = 'none'; <!-- 隐藏错误信息区域 -->
+        } <!-- 显示成功信息函数结束 -->
+
+        // 隐藏所有消息
+        function hideMessages() { <!-- 隐藏所有消息函数 -->
+            errorDiv.style.display = 'none'; <!-- 隐藏错误信息区域 -->
+            successDiv.style.display = 'none'; <!-- 隐藏成功信息区域 -->
+        } <!-- 隐藏所有消息函数结束 -->
+
+        // 扫描WiFi
+        async function scanWifi() { <!-- WiFi扫描函数 -->
+            scanBtn.disabled = true; <!-- 禁用扫描按钮 -->
+            scanBtn.textContent = getText('scanning'); <!-- 设置按钮文本为扫描中 -->
+            hideMessages(); <!-- 隐藏所有消息 -->
+            
+            try { <!-- 尝试执行扫描 -->
+                const response = await fetch('/scan'); <!-- 发送扫描请求到服务器 -->
+                const data = await response.json(); <!-- 解析JSON响应 -->
+                
+                displayWifiList(data); <!-- 显示WiFi列表 -->
+                wifiList.style.display = 'block'; <!-- 显示WiFi列表容器 -->
+            } catch (error) { <!-- 处理扫描错误 -->
+                showError(getText('scan_failed') + ': ' + error.message); <!-- 显示扫描失败错误信息 -->
+            } finally { <!-- 无论成功或失败都执行的代码 -->
+                scanBtn.disabled = false; <!-- 重新启用扫描按钮 -->
+                scanBtn.textContent = getText('scan_btn'); <!-- 恢复按钮文本 -->
+            } <!-- finally块结束 -->
+        } <!-- WiFi扫描函数结束 -->
+
+        // 显示WiFi列表
+        function displayWifiList(wifiData) { <!-- WiFi列表显示函数 -->
+            wifiItems.innerHTML = ''; <!-- 清空WiFi列表容器 -->
+            
+            if (wifiData.length === 0) { <!-- 如果没有扫描到WiFi网络 -->
+                wifiItems.innerHTML = '<div class="loading">' + getText('no_wifi_found') + '</div>'; <!-- 显示未发现WiFi提示 -->
+                return; <!-- 终止函数执行 -->
+            } <!-- WiFi网络数量判断结束 -->
+            
+            wifiData.forEach(wifi => { <!-- 遍历每个WiFi网络 -->
+                const item = document.createElement('div'); <!-- 创建WiFi项目元素 -->
+                item.className = 'wifi-item'; <!-- 设置CSS类名 -->
+                item.onclick = () => selectWifi(wifi.ssid); <!-- 设置点击事件，选择WiFi -->
+                
+                const securityIcon = wifi.authmode === 0 ? '🌐' : '🔒'; <!-- 根据认证模式设置安全图标 -->
+                
+                item.innerHTML = ` <!-- 设置WiFi项目的HTML内容 -->
+                    <div class="wifi-name">${wifi.ssid}</div> <!-- WiFi名称 -->
+                    <div class="wifi-signal">${wifi.rssi} dBm</div> <!-- 信号强度 -->
+                    <div class="wifi-security">${securityIcon}</div> <!-- 安全图标 -->
+                `; <!-- HTML内容设置结束 -->
+                
+                wifiItems.appendChild(item); <!-- 将WiFi项目添加到列表中 -->
+            }); <!-- WiFi网络遍历结束 -->
+        } <!-- WiFi列表显示函数结束 -->
+
+        // 选择WiFi
+        function selectWifi(ssid) { <!-- 选择WiFi函数 -->
+            ssidInput.value = ssid; <!-- 将选择的SSID填入输入框 -->
+            passwordInput.focus(); <!-- 聚焦到密码输入框 -->
+        } <!-- 选择WiFi函数结束 -->
+
+        // 提交表单
+        form.addEventListener('submit', async (event) => { <!-- 表单提交事件监听器 -->
+            event.preventDefault(); <!-- 阻止表单默认提交行为 -->
+            
+            const ssid = ssidInput.value.trim(); <!-- 获取并去除空格的SSID值 -->
+            const password = passwordInput.value; <!-- 获取密码值 -->
+            
+            if (!ssid) { <!-- 如果SSID为空 -->
+                showError(getText('enter_ssid')); <!-- 显示请输入SSID的错误信息 -->
+                return; <!-- 终止函数执行 -->
+            } <!-- SSID验证结束 -->
+            
+            connectBtn.disabled = true; <!-- 禁用连接按钮 -->
+            connectBtn.textContent = getText('connecting'); <!-- 设置按钮文本为连接中 -->
+            hideMessages(); <!-- 隐藏所有消息 -->
+            
+            try { <!-- 尝试连接WiFi -->
+                const response = await fetch('/submit', { <!-- 发送连接请求到服务器 -->
+                    method: 'POST', <!-- 使用POST方法 -->
+                    headers: { <!-- 设置请求头 -->
+                        'Content-Type': 'application/json' <!-- 设置内容类型为JSON -->
+                    }, <!-- 请求头设置结束 -->
+                    body: JSON.stringify({ ssid, password }) <!-- 设置请求体，包含SSID和密码的JSON数据 -->
+                }); <!-- 请求配置结束 -->
+                
+                const data = await response.json(); <!-- 解析JSON响应数据 -->
+                
+                if (data.success) { <!-- 如果连接成功 -->
+                    showSuccess(getText('connect_success')); <!-- 显示连接成功信息 -->
+                    // 可以在这里跳转到其他页面或执行其他操作
+                    setTimeout(() => { <!-- 设置延时跳转 -->
+                        window.location.href = '/done.html'; <!-- 跳转到完成页面 -->
+                    }, 2000); <!-- 2秒后跳转 -->
+                } else { <!-- 如果连接失败 -->
+                    showError(data.error || getText('connect_failed')); <!-- 显示连接失败错误信息 -->
+                } <!-- 连接结果判断结束 -->
+            } catch (error) { <!-- 处理连接错误 -->
+                showError(getText('connection_error') + ': ' + error.message); <!-- 显示连接错误信息 -->
+            } finally { <!-- 无论成功或失败都执行的代码 -->
+                connectBtn.disabled = false; <!-- 重新启用连接按钮 -->
+                connectBtn.textContent = getText('connect_btn'); <!-- 恢复按钮文本 -->
+            } <!-- finally块结束 -->
+        }); <!-- 表单提交事件监听器结束 -->
+
+        // 扫描按钮事件
+        scanBtn.addEventListener('click', scanWifi); <!-- 为扫描按钮绑定点击事件监听器 -->
+
+        // 语言切换事件
+        document.getElementById('language').addEventListener('change', changeLanguage); <!-- 为语言选择器绑定变化事件监听器 -->
+ 
+        // 页面加载时初始化
+        window.addEventListener('load', () => { <!-- 页面加载完成事件监听器 -->
+            // 设置默认语言
+            const savedLang = localStorage.getItem('preferred_language') || <!-- 从本地存储获取保存的语言偏好 -->
+                             navigator.language.startsWith('zh') ? 'zh-CN' : 'en-US'; <!-- 如果没有保存的语言偏好，根据浏览器语言设置默认语言 -->
+            document.getElementById('language').value = savedLang; <!-- 设置语言选择器的值 -->
+            changeLanguage(); <!-- 应用语言设置 -->
+            
+            // 自动扫描WiFi
+            scanWifi(); <!-- 页面加载后自动扫描WiFi网络 -->
+        }); <!-- 页面加载完成事件监听器结束 -->
+    </script> <!-- JavaScript代码块结束 -->
+</body> <!-- 页面主体结束 -->
+</html> <!-- HTML文档结束 -->

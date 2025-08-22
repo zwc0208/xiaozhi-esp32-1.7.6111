@@ -1,0 +1,252 @@
+menu "WiFi Manager Configuration"
+
+    config WIFI_MANAGER_MAX_SAVED_NETWORKS
+        int "Maximum number of saved networks"
+        default 10
+        range 1 50
+        help
+            Maximum number of WiFi networks that can be saved in NVS.
+            Each saved network takes approximately 100 bytes of NVS storage.
+
+    config WIFI_MANAGER_SCAN_TIMEOUT_MS
+        int "WiFi scan timeout (ms)"
+        default 10000
+        range 1000 30000
+        help
+            Timeout for WiFi network scanning in milliseconds.
+            Longer timeouts may find more networks but consume more power.
+
+    config WIFI_MANAGER_CONNECT_TIMEOUT_MS
+        int "WiFi connect timeout (ms)"
+        default 15000
+        range 5000 60000
+        help
+            Timeout for WiFi connection attempts in milliseconds.
+            Longer timeouts may improve connection success rate for weak signals.
+
+    config WIFI_MANAGER_MAX_RETRY_COUNT
+        int "Maximum connection retry count"
+        default 3
+        range 1 10
+        help
+            Maximum number of connection attempts before giving up.
+            Higher values improve reliability but may delay error reporting.
+
+    config WIFI_MANAGER_AUTO_RECONNECT
+        bool "Enable automatic reconnection"
+        default y
+        help
+            Automatically attempt to reconnect when WiFi connection is lost.
+            Disable this if you want to handle reconnection manually.
+
+    config WIFI_MANAGER_REMEMBER_BSSID
+        bool "Remember BSSID for faster connection"
+        default y
+        help
+            Remember the BSSID (MAC address) of access points for faster connection.
+            This improves connection speed but may cause issues with roaming networks.
+
+    config WIFI_MANAGER_DEFAULT_DEVICE_NAME
+        string "Default device name prefix"
+        default "XiaoZhi"
+        help
+            Default prefix for device name used in AP mode and configuration.
+            The full device name will be "{prefix}-{MAC_suffix}".
+
+    config WIFI_MANAGER_DEFAULT_LANGUAGE
+        string "Default language"
+        default "zh-CN"
+        help
+            Default language for the configuration interface.
+            Supported values: "zh-CN", "en-US".
+
+    config WIFI_MANAGER_CONFIG_MODE_TIMEOUT_MS
+        int "Configuration mode timeout (ms)"
+        default 300000
+        range 60000 1800000
+        help
+            Timeout for configuration mode in milliseconds (default: 5 minutes).
+            Configuration mode will automatically stop after this timeout.
+
+    config WIFI_MANAGER_SMARTCONFIG_TIMEOUT_MS
+        int "SmartConfig timeout (ms)"
+        default 120000
+        range 30000 600000
+        help
+            Timeout for SmartConfig mode in milliseconds (default: 2 minutes).
+            SmartConfig will automatically stop after this timeout.
+
+    config WIFI_MANAGER_ENABLE_POWER_SAVE
+        bool "Enable power save mode by default"
+        default n
+        help
+            Enable WiFi power save mode by default to reduce power consumption.
+            This may affect network performance and latency.
+
+    config WIFI_MANAGER_MAX_TX_POWER
+        int "Maximum transmission power (0.25 dBm units)"
+        default 78
+        range 8 84
+        help
+            Maximum WiFi transmission power in 0.25 dBm units.
+            Default 78 = 19.5 dBm. Higher values increase range but consume more power.
+
+    config WIFI_MANAGER_SCAN_INTERVAL_MS
+        int "Automatic scan interval (ms)"
+        default 30000
+        range 10000 300000
+        help
+            Interval between automatic WiFi scans in milliseconds.
+            Shorter intervals provide more up-to-date network information but consume more power.
+
+    config WIFI_MANAGER_NVS_NAMESPACE
+        string "NVS namespace for WiFi Manager"
+        default "wifi_mgr"
+        help
+            NVS namespace used to store WiFi Manager configuration and saved networks.
+            Change this if you have namespace conflicts.
+
+    config WIFI_MANAGER_AP_CHANNEL
+        int "AP mode channel"
+        default 1
+        range 1 13
+        help
+            WiFi channel to use when in AP (configuration) mode.
+            Channel 1, 6, or 11 are recommended to avoid interference.
+
+    config WIFI_MANAGER_AP_MAX_CONNECTIONS
+        int "Maximum AP connections"
+        default 4
+        range 1 10
+        help
+            Maximum number of stations that can connect to the AP in configuration mode.
+
+    config WIFI_MANAGER_HTTP_SERVER_PORT
+        int "HTTP server port"
+        default 80
+        range 1 65535
+        help
+            Port number for the HTTP configuration server.
+            Default is 80 (standard HTTP port).
+
+    config WIFI_MANAGER_ENABLE_HTTPS
+        bool "Enable HTTPS for configuration server"
+        default n
+        help
+            Use HTTPS instead of HTTP for the configuration server.
+            Requires SSL certificates to be embedded in the firmware.
+
+    config WIFI_MANAGER_ENABLE_MDNS
+        bool "Enable mDNS for configuration server"
+        default y
+        help
+            Enable mDNS to allow accessing the configuration server by hostname.
+            The device will be accessible at "http://{device_name}.local".
+
+    config WIFI_MANAGER_ENABLE_CAPTIVE_PORTAL
+        bool "Enable captive portal"
+        default y
+        help
+            Enable captive portal functionality to automatically redirect
+            users to the configuration page when they connect to the AP.
+
+    config WIFI_MANAGER_ENABLE_WPS
+        bool "Enable WPS support"
+        default n
+        help
+            Enable WiFi Protected Setup (WPS) for easy network configuration.
+            Note: WPS has known security vulnerabilities.
+
+    config WIFI_MANAGER_ENABLE_ENTERPRISE
+        bool "Enable WPA2 Enterprise support"
+        default n
+        help
+            Enable support for WPA2 Enterprise networks (802.1X authentication).
+            This increases code size and memory usage.
+
+    config WIFI_MANAGER_ENABLE_MESH
+        bool "Enable WiFi Mesh support"
+        default n
+        help
+            Enable support for ESP-MESH networking.
+            This is experimental and increases code size significantly.
+
+    config WIFI_MANAGER_ENABLE_STATISTICS
+        bool "Enable detailed statistics"
+        default y
+        help
+            Enable collection of detailed connection and performance statistics.
+            Disable to reduce memory usage if statistics are not needed.
+
+    config WIFI_MANAGER_ENABLE_JSON_API
+        bool "Enable JSON API"
+        default y
+        help
+            Enable JSON-based REST API for programmatic access to WiFi Manager.
+            Useful for integration with other systems or mobile apps.
+
+    config WIFI_MANAGER_ENABLE_WEBSOCKET
+        bool "Enable WebSocket support"
+        default n
+        help
+            Enable WebSocket support for real-time communication with the web interface.
+            This allows live updates of connection status and network information.
+
+    config WIFI_MANAGER_ENABLE_OTA_UPDATE
+        bool "Enable OTA update via WiFi Manager"
+        default n
+        help
+            Enable firmware over-the-air (OTA) update functionality through the web interface.
+            This allows updating firmware without physical access to the device.
+
+    config WIFI_MANAGER_DEBUG_LEVEL
+        int "Debug log level"
+        default 3
+        range 0 5
+        help
+            Debug log level for WiFi Manager:
+            0 = No logs
+            1 = Error only
+            2 = Error + Warning
+            3 = Error + Warning + Info
+            4 = Error + Warning + Info + Debug
+            5 = All logs (Verbose)
+
+    config WIFI_MANAGER_ENABLE_PROFILING
+        bool "Enable performance profiling"
+        default n
+        help
+            Enable performance profiling to measure function execution times.
+            This is useful for optimization but increases code size and runtime overhead.
+
+    config WIFI_MANAGER_STACK_SIZE
+        int "WiFi Manager task stack size"
+        default 4096
+        range 2048 16384
+        help
+            Stack size for the WiFi Manager task in bytes.
+            Increase if you encounter stack overflow errors.
+
+    config WIFI_MANAGER_TASK_PRIORITY
+        int "WiFi Manager task priority"
+        default 5
+        range 1 25
+        help
+            Priority for the WiFi Manager task.
+            Higher values give the task higher priority in the scheduler.
+
+    config WIFI_MANAGER_ENABLE_CUSTOM_CSS
+        bool "Enable custom CSS support"
+        default n
+        help
+            Allow loading custom CSS files for the web interface.
+            This enables customization of the appearance but increases code size.
+
+    config WIFI_MANAGER_ENABLE_MULTI_LANGUAGE
+        bool "Enable multi-language support"
+        default y
+        help
+            Enable support for multiple languages in the web interface.
+            Currently supports Chinese and English.
+
+endmenu
